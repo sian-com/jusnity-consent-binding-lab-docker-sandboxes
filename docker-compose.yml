@@ -1,0 +1,60 @@
+name: jusnity-consent-binding-lab
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-receiver: &receiver
+  <<: *hardening
+  build: ./app
+  command: ["uvicorn", "receiver:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+  networks: [inner]
+
+services:
+  gateway:
+    <<: *hardening
+    image: nginx:1.28-alpine
+    user: "101:101"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [broker, receiver-a, receiver-b]
+    ports:
+      - "127.0.0.1:${LAB_PORT:-50020}:8080"
+      - "127.0.0.1:${LAB_RECEIVER_PORT:-50021}:8081"
+    networks: [edge, inner]
+
+  broker:
+    <<: *hardening
+    build: ./app
+    command: ["uvicorn", "broker:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      LAB_OPERATOR_TOKEN: ${LAB_OPERATOR_TOKEN:-lab-operator-demo-token}
+      LAB_WORKLOAD_TOKEN: ${LAB_WORKLOAD_TOKEN:-lab-workload-demo-token}
+      LAB_PUBLISHER_TOKEN: ${LAB_PUBLISHER_TOKEN:-lab-publisher-demo-token}
+      # どちらも架空のサービスのダミーの鍵。実在のサービスの鍵を入れないこと
+      LAB_DEMO_AI_KEY: ${LAB_DEMO_AI_KEY:-lab-dummy-key-demo-ai}
+      LAB_DEMO_REPO_KEY: ${LAB_DEMO_REPO_KEY:-lab-dummy-key-demo-repo}
+    volumes:
+      - broker-data:/data
+    networks: [inner]
+
+  receiver-a:
+    <<: *receiver
+    environment:
+      RECEIVER_NAME: receiver-a
+
+  receiver-b:
+    <<: *receiver
+    environment:
+      RECEIVER_NAME: receiver-b
+
+networks:
+  edge: {}
+  # 外部への通信を遮断する。鍵を持つ broker と受信用コンテナは、このネットワークだけに参加する
+  inner:
+    internal: true
+
+volumes:
+  broker-data: {}

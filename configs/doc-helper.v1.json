@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "service": "demo-ai",
+  "destinations": ["receiver-a"],
+  "entrypoint": "doc-helper --summarize ./docs"
+}
