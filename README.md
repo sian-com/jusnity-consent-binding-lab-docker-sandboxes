@@ -39,6 +39,7 @@ Docker が v0.55.0（2026年11月30日公開、UTC）で修正した Docker Sand
 `./scripts/verify_basic.sh` は、初期状態の `main` では承認していない送信先へ鍵が届くため**失敗（非0終了）します**。修正後に、正常系を保ったまま代表的な欠陥が無くなっていれば成功します。基本仕様チェックは2点だけを確かめるもので、4つの観点すべての修正を確かめるものではありません。
 
 **多層修正の差分（`.patch`）と、AIエージェントによる修正の比較の詳細は [Jusnity 会員ページ](https://jusnity.shian.space/login/)へ順次収録予定です（先行収録済みの実事例データは利用可能）。**
+差分を当てると Compose のプロジェクト名が変わります。当てる前に、このリポジトリの状態で `docker compose down -v` を実行してください（起動したまま当てると、元のコンテナが残ってポートを使い続けます）。
 構造と実測の概要、1層目の直し方は[解説記事](https://jusnity.shian.space/blog/consent-binding-lab-docker-sandboxes/)で扱います。
 
 ## 構成図（`main` ブランチ）

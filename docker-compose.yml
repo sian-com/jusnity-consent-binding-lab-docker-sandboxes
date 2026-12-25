@@ -1,4 +1,4 @@
-name: jusnity-consent-binding-lab
+name: jusnity-consent-binding-lab-main
 
 x-hardening: &hardening
   read_only: true
